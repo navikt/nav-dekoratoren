@@ -110,7 +110,10 @@ const TIMINGS = Object.keys(RATING_LIMITS) as PerformanceTiming[];
 
 const rate = (metric: PerformanceTiming, ms: number) => {
 	const [good, poor] = RATING_LIMITS[metric];
-	return ms <= good ? 'good' : ms <= poor ? 'needs-improvement' : 'poor';
+	if (ms <= good) {
+		return 'good';
+	}
+	return ms <= poor ? 'needs-improvement' : 'poor';
 };
 
 // A nais app or team name, or what an app calls itself in the same style

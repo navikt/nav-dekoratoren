@@ -21,6 +21,15 @@ const meta = (name: string) => document.querySelector<HTMLMetaElement>(`meta[nam
 
 const wholeMs = (ms?: number) => (ms !== undefined && ms >= 0 ? Math.round(ms) : undefined);
 
+const faroSetup = (faro: Window['faro']): PerformanceReport['faro'] => {
+	if (!faro) {
+		return 'none';
+	}
+	// @nais/apm sets Faro up with instrumentations of its own, named after the package
+	const hasApm = faro.instrumentations?.instrumentations?.some(({ name }) => name?.startsWith('@nais/apm'));
+	return hasApm ? 'nais-apm' : 'faro';
+};
+
 const firstPathSegment = () => {
 	const segment = window.location.pathname.split('/')[1]?.toLowerCase();
 	return segment && SAFE_PATH_SEGMENT.test(segment) ? segment : undefined;
@@ -33,8 +42,6 @@ const firstPathSegment = () => {
 export const buildPerformanceReport = (initAt: number): PerformanceReport => {
 	const faro = window.faro;
 	const faroApp = faro?.config?.app;
-	// @nais/apm sets Faro up with instrumentations of its own, named after the package
-	const hasApm = faro?.instrumentations?.instrumentations?.some(({ name }) => name?.startsWith('@nais/apm'));
 
 	const navigation = performance.getEntriesByType?.('navigation')[0] as NavigationEntry | undefined;
 	// A prerendered page was fetched before anyone asked for it, so its timings say nothing about a wait
@@ -46,7 +53,7 @@ export const buildPerformanceReport = (initAt: number): PerformanceReport => {
 		v: env('VERSION_ID'),
 		// Only the server-rendered decorator comes with its data in the document. The CSR script fetches it.
 		entry: document.getElementById('__DECORATOR_DATA__') ? 'ssr' : 'csr',
-		faro: hasApm ? 'nais-apm' : faro ? 'faro' : 'none',
+		faro: faroSetup(faro),
 		nav: prerendered ? 'prerender' : navigation?.type,
 		teamName: param('teamName'),
 		origin: param('origin'),
@@ -103,7 +110,7 @@ export const initPerformanceReport = () => {
 		listeners.abort();
 
 		try {
-			send(buildPerformanceReport(initAt));
+			void send(buildPerformanceReport(initAt));
 		} catch {
 			// The report must never break the page it reports on
 		}
