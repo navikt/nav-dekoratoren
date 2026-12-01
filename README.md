@@ -1232,6 +1232,7 @@ ikke.
 | ---------------------------- | ------------------------- | ------------------------------------------------------------------ |
 | Content Security Policy      | server-side               | Bygger og eksponerer CSP-headere for sikker lasting av Dekoratøren |
 | Konsumentlogging             | server-side / client-side | Logger hvilket team som kaller Dekoratøren, for sporing av feil    |
+| Siderapport                  | client-side / server-side | Teller sidelastinger per team og app, og måler Dekoratøren der     |
 | Språkstøtte og nedtrekksmeny | client-side               | Viser språkvelger i headeren og håndterer språkvalg                |
 | Søk                          | client-side               | Tilbyr søk uten behov for ekstra konfigurasjon                     |
 | Innlogging                   | client-side / server-side | Håndterer innlogging via ID-porten og viser brukerinformasjon      |
@@ -1260,6 +1261,8 @@ for en bedre forståelse av hvordan CSP fungerer.
 [`@navikt/nav-dekoratoren-moduler`](https://github.com/navikt/nav-dekoratoren-moduler) pakken tilbyr
 også metoder for å generere en CSP-header som er kompatibel med Dekoratøren. Hvis du bygger din egen
 tilpassede implementasjon, må du sørge for at dine CSP-headere samsvarer med de til Dekoratøren.
+
+<a id="konsumentlogging"></a>
 
 #### Konsumentlogging 🪵
 
@@ -1364,6 +1367,133 @@ Dekoratørens server.
 `Origin`-headeren settes automatisk av nettleseren ved forespørsler til et annet domene.
 Ingen ekstra konfigurasjon er nødvendig. Hvis headeren mangler, logger serveren et varsel
 med `consumer: unknown`.
+
+<a id="siderapport"></a>
+
+#### Siderapport 📡
+
+Dekoratøren sender én liten, anonym rapport per sidelasting til sin egen server. Den forteller
+hvilken app Dekoratøren kjører i og hvordan klienten fungerte der, og blir til Prometheus-metrikker.
+Ingenting logges eller lagres per sidevisning.
+
+**Dette sendes**
+
+Bare tekniske opplysninger om siden:
+
+| Felt                          | Innhold                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `teamName`, `origin`          | Parameterne med samme navn, hvis de er satt                                                 |
+| `naisApp`, `naisTeam`         | `<meta name="nais-app">` og `<meta name="nais-team">`, hvis appen har dem                   |
+| `faro`, `faroApp`, `faroTeam` | Om appen har Grafana Faro (`faro`, eller `nais-apm` via `@nais/apm`), og navnene Faro har   |
+| `entry`                       | `ssr` eller `csr`: hvordan Dekoratøren kom inn på siden                                     |
+| `moduler`                     | Versjonen av moduler-pakken, hvis den er i bruk                                             |
+| `v`                           | Versjonen av Dekoratørens klient                                                            |
+| `nav`                         | Type sidelasting: `navigate`, `reload`, `back_forward` eller `prerender`                    |
+| `path`                        | Første ledd i stien, f.eks. `dagpenger` for `/dagpenger/soknad/123`                         |
+| `ttfb`, `init`, `auth`, `js`  | Millisekunder: til første byte av siden, til klienten var klar, `/auth`-kallet, og skriptet |
+
+**Dette sendes ikke**
+
+- Ingen cookies, og av sidens URL bare origin (`credentials: 'omit'`, `referrerPolicy: 'origin'`).
+- Ingenting om brukeren: ingen ID-er, ingen innloggingsstatus, ingenting fra cookies eller lagring.
+- Ingenting av stien etter første ledd, og ingen query-parametere. Første ledd sendes bare når det
+  består av små bokstaver, tall og bindestrek, er høyst 40 tegn og ikke har fem sifre på rad.
+
+Rapporten lagrer ingenting i nettleseren og sier ingenting om brukeren, så den venter ikke på
+samtykke.
+
+**Når den sendes**
+
+Én gang per sidelasting: når siden skjules eller forlates, eller ti sekunder etter at den er ferdig
+lastet, det som kommer først. Navigering inne i en SPA er ikke en sidelasting og gir ingen ny
+rapport. Kallet er `POST /api/perf` med lav prioritet. Ingenting i Dekoratøren venter på
+svaret, og en rapport som ikke kommer fram, merkes ikke på siden.
+
+**Hvem som eier siden**
+
+Serveren bruker det beste navnet rapporten har, i denne rekkefølgen:
+
+1. `teamName`, se [Konsumentlogging](#konsumentlogging) over
+2. nais-taggene `<meta name="nais-app">` og `<meta name="nais-team">`
+3. appnavnet og teamet Faro er satt opp med
+4. `origin`-parameteren, som ikke sier noe om team
+5. host og første ledd i stien, f.eks. `www.nav.no/dagpenger`
+
+Bruker appen din moduler-pakken 4.5.0 eller nyere med SSR, kommer den riktig ut av seg selv.
+
+**Metrikker**
+
+| Metrikk                                            | Labels                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `nav_dekoratoren_performance_page_loads_total`     | `consumer_team`, `consumer_app`, `source`, `entry`, `moduler`, `faro`, `client` |
+| `nav_dekoratoren_performance_navigations_total`    | `nav`, `entry`                                                                  |
+| `nav_dekoratoren_performance_timing_seconds`       | `metric`, `entry`, `nav` (histogram)                                            |
+| `nav_dekoratoren_performance_timing_ratings_total` | `consumer_team`, `consumer_app`, `metric`, `rating`                             |
+
+- `consumer_team` og `consumer_app` er teamet og appen som eier siden. De heter ikke `team` og `app`,
+  fordi Prometheus setter sin egen `app`-label, med Dekoratørens navn, på alt den henter fra en pod.
+- `source` sier hvor navnet kom fra: `teamname`, `meta`, `faro`, `origin`, `host` eller `none`.
+- `client` er `current` når klienten har samme versjon som serveren som tok imot rapporten, ellers
+  `other`.
+- `metric` er `ttfb`, `init`, `auth` eller `js`. Forhåndsrendrede sider (`nav="prerender"`) telles,
+  men har ingen tider.
+- `rating` er `good`, `needs-improvement` eller `poor`. Per app telles tidene i disse tre gruppene
+  i stedet for i et histogram, som ville gitt fire ganger så mange serier:
+
+| `metric` | `good` til og med | `poor` over |
+| -------- | ----------------- | ----------- |
+| `ttfb`   | 800 ms            | 1800 ms     |
+| `init`   | 1800 ms           | 3000 ms     |
+| `auth`   | 500 ms            | 1500 ms     |
+| `js`     | 300 ms            | 1000 ms     |
+
+Grensene for `ttfb` er de web.dev bruker. De andre er et første anslag, og bør justeres etter hva
+histogrammet viser.
+
+```promql
+# Hvem bruker Dekoratøren akkurat nå, og hvor mye
+sum by (consumer_team, consumer_app) (rate(nav_dekoratoren_performance_page_loads_total[5m]))
+
+# Apper uten Faro
+sum by (consumer_team, consumer_app) (rate(nav_dekoratoren_performance_page_loads_total{faro="none"}[1h])) > 0
+
+# Sider vi ikke vet hvem som eier
+sum by (consumer_app) (rate(nav_dekoratoren_performance_page_loads_total{consumer_team="unknown"}[1h]))
+
+# Versjoner av moduler-pakken i bruk
+sum by (moduler) (rate(nav_dekoratoren_performance_page_loads_total[1h]))
+
+# Andelen klienter på en annen versjon enn serveren
+sum(rate(nav_dekoratoren_performance_page_loads_total{client="other"}[1h]))
+  / sum(rate(nav_dekoratoren_performance_page_loads_total[1h]))
+
+# p75 for /auth slik nettleseren så det, SSR mot CSR
+histogram_quantile(0.75, sum by (le, entry) (rate(nav_dekoratoren_performance_timing_seconds_bucket{metric="auth"}[15m])))
+
+# Andelen sidelastinger per app der klienten var sent klar
+sum by (consumer_team, consumer_app) (rate(nav_dekoratoren_performance_timing_ratings_total{metric="init", rating="poor"}[1h]))
+  / sum by (consumer_team, consumer_app) (rate(nav_dekoratoren_performance_timing_ratings_total{metric="init"}[1h]))
+```
+
+**Av og på**
+
+Rapporten styres av Unleash-bryteren `dekoratoren.performance`. Er den av, sender klienten ingenting
+og serveren teller ingenting. I clusterne er rapporten av helt til bryteren finnes og er slått på.
+Lokalt, der Unleash ikke er i bruk, er den på. Sider beholder bryteren de ble rendret med så lenge
+appen cacher Dekoratøren, så klienter kan fortsette å sende en stund etter at den er slått av.
+Serveren slutter å telle med en gang.
+
+**Dette bør du vite om tallene**
+
+- Alt i rapporten kommer fra nettleseren og kan forfalskes. Serveren tar bare imot rapporter fra
+  origins Dekoratøren serveres til, høyst 2 kB, forkaster felt den ikke kjenner igjen, og godtar
+  bare navn som ligner nais-navn.
+- Hver pod teller høyst 500 apper og 3000 serier for sidelastinger. Kommer det flere, telles de som
+  `other`, og podden logger en advarsel én gang.
+- Annonseblokkere og avbrutte sidelastinger kan stoppe rapporten, så tallene ligger litt under den
+  faktiske trafikken.
+- Tellerne nullstilles når en pod starter på nytt. Bruk `rate()` eller `increase()`, ikke
+  råverdiene.
 
 <a id="sprakstotte-og-nedtrekksmeny"></a>
 

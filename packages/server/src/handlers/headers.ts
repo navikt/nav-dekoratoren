@@ -10,7 +10,7 @@ const ALLOWED_DOMAINS = [
 	'navdialog--uathot.sandbox.my.site.com',
 ] as const;
 
-const isAllowedOrigin = (origin?: string) =>
+export const isAllowedOrigin = (origin?: string) =>
 	origin && (ALLOWED_DOMAINS.some((domain) => origin.endsWith(domain)) || origin.includes('/localhost:'));
 
 export const headers: MiddlewareHandler = async (c, next) => {

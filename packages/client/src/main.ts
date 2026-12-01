@@ -5,6 +5,7 @@ import { initHistoryEvents } from './events';
 import { addFaroMetaData } from './faro';
 import { refreshAuthData } from './helpers/auth';
 import { buildHtmlElement } from './helpers/html-element-builder';
+import { initPerformanceReport } from './performance';
 import { initParams } from './params';
 import { WebStorageController } from './webStorage';
 import { initSkyra, stopSkyra } from './analytics/skyra';
@@ -74,6 +75,10 @@ const init = () => {
 	if (consent?.analytics) {
 		startTrackingServices();
 	}
+
+	// Last, so the time it notes is when the decorator had initialised. Not tied to consent:
+	// it stores nothing in the browser and holds nothing about the user.
+	initPerformanceReport();
 };
 
 if (document.readyState === 'loading') {

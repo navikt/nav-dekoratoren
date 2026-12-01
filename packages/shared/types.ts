@@ -40,6 +40,8 @@ export type Features = {
 	'dekoratoren.skjermdeling': boolean;
 	'dekoratoren.chatbotscript': boolean;
 	'dekoratoren.umami': boolean;
+	// See performance.ts
+	'dekoratoren.performance': boolean;
 };
 
 /**
