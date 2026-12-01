@@ -1,5 +1,7 @@
 appName: nav-dekoratoren
 appPath: ""
+ingresses:
+  - https://dekoratoren.ekstern.dev.nav.no
 outboundHosts:
   - www.nav.no
   - www.dev.nav.no
