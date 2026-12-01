@@ -53,6 +53,7 @@ const setupDecoratorData = () => {
 			'dekoratoren.skjermdeling': false,
 			'dekoratoren.chatbotscript': false,
 			'dekoratoren.umami': false,
+			'dekoratoren.performance': false,
 		},
 		env: {} as any,
 		texts: {} as any,

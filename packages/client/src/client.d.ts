@@ -60,6 +60,13 @@ declare global {
 			api?: {
 				setSession?: (session: { attributes?: Record<string, string> }) => void;
 			};
+			config?: {
+				// With @nais/apm, namespace is the team
+				app?: { name?: string; namespace?: string };
+			};
+			instrumentations?: {
+				instrumentations?: { name?: string }[];
+			};
 		};
 		addEventListener(type: 'message', listener: (this: Document, ev: MessageEvent<MessageEvents>) => void): void;
 		addEventListener<K extends keyof CustomEvents>(

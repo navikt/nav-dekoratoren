@@ -27,6 +27,8 @@ import { MainMenuTemplate } from './views/header/render-main-menu';
 import { buildDecoratorData } from './decorator-data';
 import { CONSUMER } from 'decorator-shared/constants';
 import { consentpingHandler } from './handlers/consentping-handler';
+import { performanceBodyLimit, performanceHandler } from './handlers/performance-handler';
+import { PERFORMANCE_PATH } from 'decorator-shared/performance';
 import { INGRESS_PATH_PREFIXES } from './ingress-path-prefixes';
 import z from 'zod';
 
@@ -89,6 +91,9 @@ routes.get('/api/isReady', ({ text }) => text('OK'));
 routes.get('/api/version', versionApiHandler);
 
 routes.post('/api/consentping', consentpingHandler);
+
+// Sent without the version id, so it is never proxied: every client's report is counted by the current pods.
+routes.post(PERFORMANCE_PATH, performanceBodyLimit, performanceHandler);
 
 routes.post('/api/notifications/:id/archive', async ({ req, json }) => {
 	const result = await archiveNotification({
