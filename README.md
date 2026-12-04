@@ -421,8 +421,12 @@ hadde åpent.
 
 **analyticsQueryParams**
 
-Av personvernhensyn fjernes alle query-parametere fra URL-er før de sendes til analytics. Med
+Av personvernhensyn fjernes query-parametere fra URL-er før de sendes til analytics. Med
 `analyticsQueryParams` kan du hviteliste spesifikke parameternavn som skal inkluderes.
+
+UTM-parametere inkluderes automatisk med kun disse eksakte verdiene: `utm_source` = `infoskjerm`,
+`plakat` eller `ppt`, `utm_medium` = `qr`, og `utm_campaign` = `infopakke`. Hver parameter
+valideres uavhengig. Andre verdier fjernes, selv om parameternavnet er lagt til i `analyticsQueryParams`.
 
 **Viktig:** Du er selv ansvarlig for at hvitelistede parametere ikke inneholder sensitive eller
 personidentifiserbare opplysninger. Inkluder kun query-parametere som er trygge å eksponere i

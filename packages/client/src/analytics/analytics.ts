@@ -46,19 +46,25 @@ export const stopAnalytics = () => {
 	analyticsController.abort();
 };
 
-const buildFilteredQueryString = (): string => {
-	const whitelist = window.__DECORATOR_DATA__.params.analyticsQueryParams || [];
+const allowedUtmValues = new Map<string, readonly string[]>([
+	['utm_source', ['infoskjerm', 'plakat', 'ppt']],
+	['utm_medium', ['qr']],
+	['utm_campaign', ['infopakke']],
+]);
 
-	if (whitelist.length === 0) {
-		return '';
-	}
+const buildFilteredQueryString = (): string => {
+	const whitelist = new Set([
+		...(window.__DECORATOR_DATA__.params.analyticsQueryParams || []),
+		...allowedUtmValues.keys(),
+	]);
 
 	const searchParams = new URLSearchParams(window.location.search);
 	const filteredParams: string[] = [];
 
 	for (const key of whitelist) {
 		const value = searchParams.get(key);
-		if (value !== null) {
+		const allowedValues = allowedUtmValues.get(key);
+		if (value !== null && (!allowedValues || allowedValues.includes(value))) {
 			filteredParams.push(value ? `${key}=${value}` : key);
 		}
 	}
