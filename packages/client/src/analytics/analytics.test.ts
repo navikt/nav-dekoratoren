@@ -1,6 +1,6 @@
 import type { Auth } from 'decorator-shared/auth';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { analyticsClickListener, initAnalytics } from './analytics';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { analyticsClickListener, buildLocationString, initAnalytics } from './analytics';
 import { createUmamiEvent, logUmamiEvent } from './umami';
 
 vi.mock('./amplitude', () => ({
@@ -67,6 +67,63 @@ describe('analytics', () => {
 		vi.useFakeTimers();
 		vi.clearAllMocks();
 		setupDecoratorData();
+	});
+
+	describe('query parameters', () => {
+		beforeEach(() => {
+			window.history.replaceState({}, '', '/arbeidsgiver');
+		});
+
+		afterEach(() => {
+			window.history.replaceState({}, '', '/');
+		});
+
+		it.each(['infoskjerm', 'plakat', 'ppt'])('includes the allowed campaign source %s', (source) => {
+			window.history.replaceState(
+				{},
+				'',
+				`/arbeidsgiver?utm_source=${source}&utm_medium=qr&utm_campaign=infopakke&unapproved=free-text`
+			);
+
+			expect(buildLocationString({ includeOrigin: false })).toBe(
+				`/arbeidsgiver?utm_source=${source}&utm_medium=qr&utm_campaign=infopakke`
+			);
+		});
+
+		it.each([
+			['utm_source=free-text&utm_medium=qr&utm_campaign=infopakke', '?utm_medium=qr&utm_campaign=infopakke'],
+			['utm_source=ppt&utm_medium=free-text&utm_campaign=infopakke', '?utm_source=ppt&utm_campaign=infopakke'],
+			['utm_source=ppt&utm_medium=qr&utm_campaign=free-text', '?utm_source=ppt&utm_medium=qr'],
+			['utm_source=ppt', '?utm_source=ppt'],
+			['utm_source=PPT&utm_medium=QR&utm_campaign=Infopakke', ''],
+			['utm_source=ppt%26secret%3Dtext&utm_medium=qr%20&utm_campaign=infopakke%0A', ''],
+			['utm_source=&utm_medium=&utm_campaign=', ''],
+			['utm_source=ppt&utm_source=free-text', '?utm_source=ppt'],
+			['utm_source=free-text&utm_source=ppt', ''],
+			['unapproved=free-text', ''],
+			['', ''],
+		])('filters each parameter independently in %s', (query, expected) => {
+			window.history.replaceState({}, '', `/arbeidsgiver?${query}`);
+
+			expect(buildLocationString({ includeOrigin: false })).toBe(`/arbeidsgiver${expected}`);
+		});
+
+		it('does not allow the configured whitelist to bypass UTM value checks or duplicate parameters', () => {
+			window.__DECORATOR_DATA__.params.analyticsQueryParams = ['utm_source', 'utm_medium', 'utm_campaign', 'approved'];
+			window.history.replaceState(
+				{},
+				'',
+				'/arbeidsgiver?utm_source=free-text&utm_medium=qr&utm_campaign=free-text&approved=value&unapproved=value'
+			);
+
+			expect(buildLocationString({ includeOrigin: false })).toBe('/arbeidsgiver?utm_medium=qr&approved=value');
+		});
+
+		it('omits even approved UTM values when query strings are disabled', () => {
+			window.history.replaceState({}, '', '/arbeidsgiver?utm_source=ppt&utm_medium=qr&utm_campaign=infopakke');
+
+			expect(buildLocationString({ includeOrigin: false, includeQueryString: false })).toBe('/arbeidsgiver');
+		});
 	});
 
 	it('logs pageviews with moduler metadata outside parametre', () => {
