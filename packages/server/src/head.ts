@@ -3,6 +3,7 @@ import { unsafeHtml } from 'decorator-shared/html';
 import { HtmlElementProps } from 'decorator-shared/types';
 import { buildCdnUrl } from './urls';
 import { cssLink } from './views/styles';
+import { env } from './env/server';
 
 // Assets from public folder
 const faviconIco = 'favicon.ico';
@@ -11,7 +12,7 @@ const appleTouchIcon = 'apple-touch-icon.png';
 const webManifest = 'site2.webmanifest';
 
 export const headAssets: HtmlElementProps[] = [
-	cssLink,
+	...(env.NODE_ENV === 'development' ? [] : [cssLink]),
 	{
 		tag: 'link',
 		attribs: {
