@@ -32,11 +32,11 @@ jobs:
     permissions: { contents: read, id-token: write }
     with:
       cluster: dev-gcp
-      resource: .nais/network-policy-navno.yml
+      resource: .nais/network-policy.yml
 
   deploy:
     needs: [build, network-policy]
-    uses: ./.github/workflows/deploy-instance-navno.yml
+    uses: ./.github/workflows/deploy-instance.yml
     permissions: { contents: read, id-token: write }
     with:
       instance: dev3

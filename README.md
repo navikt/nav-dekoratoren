@@ -238,12 +238,17 @@ Dekoratoren betjenes både gjennom service hosts og vanlige ingresser. Hvis du b
 `@navikt/nav-dekoratoren-moduler`, håndteres alt dette automatisk, avhengig av `env`-parameteren
 din.
 
-| Environment          | Service host                                 | Ingress                                        |
-| -------------------- | -------------------------------------------- | ---------------------------------------------- |
-| `prod`               | http://nav-dekoratoren.personbruker          | https://www.nav.no/dekoratoren                 |
-| `dev`                | http://nav-dekoratoren.personbruker          | https://dekoratoren.ekstern.dev.nav.no         |
-| `beta`(testing)      | http://nav-dekoratoren-beta.personbruker     | https://dekoratoren-beta.intern.dev.nav.no     |
-| `beta-tms` (testing) | http://nav-dekoratoren-beta-tms.personbruker | https://dekoratoren-beta-tms.intern.dev.nav.no |
+| Environment          | Service host                          | Ingress                                        |
+| -------------------- | ------------------------------------- | ---------------------------------------------- |
+| `prod`               | http://nav-dekoratoren.navno          | https://www.nav.no/dekoratoren                 |
+| `dev`                | http://nav-dekoratoren.navno          | https://dekoratoren.ekstern.dev.nav.no         |
+| `beta`(testing)      | http://nav-dekoratoren-beta.navno     | https://dekoratoren-beta.intern.dev.nav.no     |
+| `beta-tms` (testing) | http://nav-dekoratoren-beta-tms.navno | https://dekoratoren-beta-tms.intern.dev.nav.no |
+
+Dekoratøren kjører i `navno`. Ved overgangen i produksjon beholdes
+`http://nav-dekoratoren.personbruker` som en separat forvaltet kompatibilitetsproxy til
+`nav-dekoratoren.navno`. Eksisterende offentlige URL-er beholdes. Bruk `navno` for nye
+service discovery-integrasjoner.
 
 **Husk:** Betainstansene av Dekoratøren er ment for intern testing av Team Nav.no eller Team Min
 Side. Disse instansene kan være ustabile over lengre perioder.
@@ -583,7 +588,7 @@ accessPolicy:
   outbound:
     rules:
       - application: nav-dekoratoren
-        namespace: personbruker
+        namespace: navno
 ```
 
 #### 5.3.2 Ved eksterne ingresser
@@ -1335,13 +1340,13 @@ spec:
     outbound:
       rules:
         - application: nav-dekoratoren
-          namespace: personbruker
+          namespace: navno
 ```
 
 Bruk service-hosten uten `/dekoratoren` foran `/ssr`. `teamName` settes på samme måte:
 
 ```ts
-const response = await fetch('http://nav-dekoratoren.personbruker/ssr?teamName=team-navno.navno');
+const response = await fetch('http://nav-dekoratoren.navno/ssr?teamName=team-navno.navno');
 ```
 
 **3. CSR med moduler-pakken**

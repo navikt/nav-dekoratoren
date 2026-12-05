@@ -13,12 +13,12 @@ spec:
         # - callers are pinned to versions older than the internal app TTL, which is expected and not fixable here
         # - unreachable and error_response mean an internal version app exists but is failing
         - alert: NavDekoratorenVersionProxyFailing
-          expr: sum by (result) (rate(version_proxy_requests_total{namespace=~"personbruker|navno", app="nav-dekoratoren", result=~"unreachable|error_response"}[5m])) > 0.1
+          expr: sum by (result) (rate(version_proxy_requests_total{namespace="navno", app="nav-dekoratoren", result=~"unreachable|error_response"}[5m])) > 0.1
           for: 15m
           annotations:
             summary: The version proxy in nav-dekoratoren has failed to reach internal version apps for over 15 minutes
             consequence: Requests for an older decorator version get this version's HTML or a 5xx response, which can break styling for the caller.
-            action: The result label says unreachable or error_response. Check the logs for 'Version proxy:' and the status of the internal version apps (kubectl get app -n personbruker | grep nav-dekoratoren-, and the same in navno).
+            action: The result label says unreachable or error_response. Check the logs for 'Version proxy:' and the status of the internal version apps (kubectl get app -n navno | grep nav-dekoratoren-).
           labels:
             namespace: navno
             severity: warning
@@ -29,9 +29,9 @@ spec:
         - alert: NavDekoratorenAuthCallsFailing
           expr: |
             100 * (
-              (sum(rate(http_client_request_duration_seconds_count{namespace=~"personbruker|navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno", http_response_status_code=~"5.."}[5m])) or vector(0))
-              + (sum(rate(http_client_request_duration_seconds_count{namespace=~"personbruker|navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno", http_response_status_code="", error_type!=""}[5m])) or vector(0))
-            ) / sum(rate(http_client_request_duration_seconds_count{namespace=~"personbruker|navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno"}[5m])) > 1
+              (sum(rate(http_client_request_duration_seconds_count{namespace="navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno", http_response_status_code=~"5.."}[5m])) or vector(0))
+              + (sum(rate(http_client_request_duration_seconds_count{namespace="navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno", http_response_status_code="", error_type!=""}[5m])) or vector(0))
+            ) / sum(rate(http_client_request_duration_seconds_count{namespace="navno", app="nav-dekoratoren", server_address="nav-dekoratoren-auth.navno"}[5m])) > 1
           for: 5m
           annotations:
             summary: Over 1 % of the decorator's calls to nav-dekoratoren-auth fail

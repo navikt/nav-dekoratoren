@@ -117,11 +117,70 @@ under fanen Actions:
 Når PR-en din er godkjent, kan du merge den til main, og en produksjonsdeploy blir automatisk
 trigget.
 
+Alle miljøer deployes til `navno`. Produksjonsdeploy og ukentlig eller manuell oppfrisking av
+base-imaget bruker samme workflow, `build-deploy-prod.yml`, med ett bygg og én deploykjede.
+`deploy-instance.yml` deployer Unleash-token, forrige interne versjon, gjeldende app og HPA,
+lagrer versjonstilstanden og oppdaterer til slutt versjonsautoriteten.
+
+Felles manifester ligger i `.nais/config.yml`, `.nais/config-internal.yml`,
+`.nais/network-policy.yml` og `.nais/version-authority-configmap.yml`. Miljøvariabler ligger i
+`.nais/vars/<instance>.yml`. Nav.no-beta bruker fortsatt instans- og GitHub-miljønavnet `dev-beta`.
+De miljøspesifikke GitHub-variablene `NAVNO_PREV_VERSION_ID` og `NAVNO_PREV_IMAGE` beholdes;
+de gamle `PREV_*`-verdiene fra personbruker brukes ikke.
+
+Interne versjoner har TTL på 168 timer i prod, 12 timer i dev-stable, 2 timer i betaene og
+7 timer i dev3. `DEPLOY_PREVIOUS` er som før aktivert som standard i dev-stable og dev3, men
+ikke i betaene. Prod aktiverer alltid forrige-versjon-steget; det hoppes over hvis lagret
+versjon mangler eller er samme commit som den som deployes.
+
+### Overgang til navno i produksjon
+
+Produksjonskonfigurasjonen utelater foreløpig `ingresses`. De offentlige URL-ene skal ikke
+endres: `https://www.nav.no/dekoratoren` og `https://appres.nav.no/common-html/v4/navno`.
+Rutene støttes fortsatt av serveren, og `ingress-prefixes.test.ts` dekker dem eksplisitt frem
+til ingressene legges tilbake i `.nais/vars/prod.yml`.
+
+En separat forvaltet proxy i personbruker skal videresende både ingress- og service
+discovery-trafikk til `nav-dekoratoren.navno`. Denne repoendringen verken deployer proxyen
+eller sletter eksisterende ressurser i personbruker. Koordiner følgende før overgangen:
+
+1. Kontroller at appen i navno er klar, med HPA, secret-ene `nav-dekoratoren` og
+   `nav-dekoratoren-unleash-api-token`, ConfigMap `dekoratoren-version-authority-prod`,
+   registry-/CDN-tilgang og riktige `NAVNO_PREV_*`-verdier i GitHub-miljøet `prod`. Sjekk at
+   secret-ene finnes uten å skrive ut innholdet.
+2. Sjekk hvilke versjons-ID-er konsumentene fortsatt ber om, og hvilke interne versjoner som
+   finnes i navno. Historiske apper i personbruker flyttes ikke automatisk. Avklar om
+   nødvendige eldre versjoner må opprettes i navno, eller om fallback til gjeldende versjon
+   er akseptabelt. Behold gamle CDN-filer for sider som allerede er rendret.
+3. Avtal proxyens utrulling, overvåking og rollback med den som forvalter den. Verifiser
+   videresending av metode, body, query, headere og cookies, eventuell strømming og
+   versjonsfestede kall. Proxyen trenger egne tilgjengelighets- og feilalarmer:
+   appmetrikker i navno ser ikke forespørsler som stopper før de når appen.
+4. Koordiner merge og deploy med proxyens beredskap. `.nais/alerts.yml` overvåker bare navno,
+   og `deploy-alerts.yml` kjører uavhengig av app-deployen. Kontroller at den konsoliderte
+   workflowen ikke lenger oppdaterer appen i personbruker.
+5. Flytt ingressene manuelt med `kubectl` etter avtalt prosedyre. Noter hvem som eier rutene
+   i hvert steg: kompatibilitetsproxyen og den endelige ingressen i navno er ulike deler av
+   overgangen. Bekreft Nais sin håndtering av manuelle endringer før neste app-deploy;
+   deklarative oppdateringer kan overskrive manuelt satt ingresskonfigurasjon.
+6. Sjekk begge offentlige URL-er og direkte service discovery til navno: SSR/CSR, auth,
+   assets, `/api/version` og kall til tidligere versjoner. Følg logger og metrikker i navno
+   og proxyens egen overvåking.
+7. Legg begge ingressene tilbake i `.nais/vars/prod.yml` i en egen endring når repoet skal
+   forvalte dem igjen. Fjern samtidig listen over manuelt forvaltede prod-ingresser i
+   `ingress-prefixes.test.ts`.
+
+Ha et kjent fungerende image og en avtalt rollback for proxy og ingress klar. Ikke kjør en
+gammel workflow-revisjon som rollback: den kan gjenoppta dobbel deploy og overskrive proxyen
+i personbruker. Bruk den konsoliderte navno-kjeden hvis et eldre app-image må deployes.
+
 ### Unleash
 
 Hvis `UNLEASH_SERVER_API_URL` eller `UNLEASH_SERVER_API_TOKEN` mangler, starter appen uten
 Unleash-klienten og logger en advarsel. Da brukes standardverdiene: skjermdeling, chatbot-script
-og Umami er aktivert. Navno-manifestene krever midlertidig ikke Unleash-secretet.
+og Umami er aktivert. Nais-manifestene krever likevel secretet
+`nav-dekoratoren-unleash-api-token`, som opprettes av `unleash-api-token.dev.yml` eller
+`unleash-api-token.prod.yml` i navno. Den delte Unleash-instansen heter fortsatt `personbruker`.
 
 ### Versjonsproxy og metrikker
 
@@ -154,7 +213,7 @@ fra før `origin`-etiketten ble innført:
 
 ```promql
 sum by (result) (
-  increase(version_proxy_requests_total{namespace="personbruker",app="nav-dekoratoren",origin=~".+"}[1h])
+  increase(version_proxy_requests_total{namespace="navno",app="nav-dekoratoren",origin=~".+"}[1h])
 )
 ```
 
@@ -163,7 +222,7 @@ For å følge forespørsler der versjonens interne app ikke lenger finnes, forde
 
 ```promql
 sum by (origin, route) (
-  increase(version_proxy_requests_total{namespace="personbruker",app="nav-dekoratoren",result="not_found",origin=~".+"}[1h])
+  increase(version_proxy_requests_total{namespace="navno",app="nav-dekoratoren",result="not_found",origin=~".+"}[1h])
 )
 ```
 
@@ -179,7 +238,7 @@ Andelen `not_found` som kommer fra statisk genererte sider:
 
 ```promql
 sum by (build_time) (
-  increase(version_proxy_requests_total{namespace="personbruker",app="nav-dekoratoren",result="not_found",origin=~".+"}[1h])
+  increase(version_proxy_requests_total{namespace="navno",app="nav-dekoratoren",result="not_found",origin=~".+"}[1h])
 )
 ```
 

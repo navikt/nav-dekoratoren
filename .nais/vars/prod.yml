@@ -1,8 +1,5 @@
 appName: nav-dekoratoren
 appPath: /dekoratoren
-ingresses:
-  - https://www.nav.no/dekoratoren
-  - https://appres.nav.no/common-html/v4/navno
 outboundHosts:
   - www.nav.no
   - personbruker-unleash-api.nav.cloud.nais.io
@@ -13,7 +10,7 @@ env:
   - name: APP_URL
     value: https://www.nav.no/dekoratoren
   - name: CDN_URL
-    value: https://cdn.nav.no/personbruker/nav-dekoratoren/public
+    value: https://cdn.nav.no/navno/nav-dekoratoren/public
   - name: ENONICXP_SERVICES
     value: https://www.nav.no/_/service
   - name: SEARCH_API_URL
