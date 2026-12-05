@@ -3,9 +3,9 @@ apiVersion: nais.io/v1alpha1
 kind: Application
 metadata:
   name: {{appName}}
-  namespace: personbruker
+  namespace: navno
   labels:
-    team: personbruker
+    team: navno
     dekoratorenType: external
   annotations:
       nginx.ingress.kubernetes.io/proxy-body-size: "256M"
@@ -31,15 +31,16 @@ spec:
       destinations:
         - id: elastic
         - id: loki
+  {{#if ingresses}}
   ingresses:
   {{#each ingresses as |url|}}
     - {{url}}
   {{/each}}
+  {{/if}}
   accessPolicy:
     outbound:
       rules:
         - application: nav-dekoratoren-auth
-          namespace: navno
         - application: navno-search-api
           namespace: navno
         - application: tms-varsel-api

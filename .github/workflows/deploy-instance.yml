@@ -42,9 +42,8 @@ jobs:
       resource: .nais/unleash-api-token.${{ inputs.cluster == 'prod-gcp' && 'prod' || 'dev' }}.yml
       environment: ${{ inputs.instance }}
 
-  # PREV_VERSION_ID and PREV_IMAGE are environment-scoped variables. They are
-  # only visible to a job that declares the environment, and a job that calls
-  # a reusable workflow cannot. This job reads them and passes them on.
+  # Keep the existing NAVNO_PREV_* state to preserve version history after consolidation.
+  # These environment-scoped variables must be read in a job declaring the environment.
   resolve-previous:
     name: Read previous version
     if: ${{ inputs.deploy-previous }}
@@ -55,14 +54,14 @@ jobs:
       version-id: ${{ steps.read.outputs.version-id }}
       image: ${{ steps.read.outputs.image }}
     steps:
-      - name: Read PREV_VERSION_ID and PREV_IMAGE
+      - name: Read previous version
         id: read
         env:
-          PREV_VERSION_ID: ${{ vars.PREV_VERSION_ID }}
-          PREV_IMAGE: ${{ vars.PREV_IMAGE }}
+          NAVNO_PREV_VERSION_ID: ${{ vars.NAVNO_PREV_VERSION_ID }}
+          NAVNO_PREV_IMAGE: ${{ vars.NAVNO_PREV_IMAGE }}
         run: |
-          echo "version-id=$PREV_VERSION_ID" >> "$GITHUB_OUTPUT"
-          echo "image=$PREV_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "version-id=$NAVNO_PREV_VERSION_ID" >> "$GITHUB_OUTPUT"
+          echo "image=$NAVNO_PREV_IMAGE" >> "$GITHUB_OUTPUT"
 
   # Deploys the previous image with this commit's .nais config and vars.
   # Config changes must support both versions. Skipped when the previous
@@ -106,7 +105,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Update PREV_VERSION_ID and PREV_IMAGE
+      - name: Update previous version
         env:
           GITHUB_TOKEN: ${{ secrets.VARS_UPDATE_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -127,8 +126,8 @@ jobs:
             echo "Invalid image value"; exit 1
           fi
 
-          gh variable set PREV_VERSION_ID --env "$DEPLOY_INSTANCE" --body "$VERSION_ID"
-          gh variable set PREV_IMAGE --env "$DEPLOY_INSTANCE" --body "$IMAGE_INPUT"
+          gh variable set NAVNO_PREV_VERSION_ID --env "$DEPLOY_INSTANCE" --body "$VERSION_ID"
+          gh variable set NAVNO_PREV_IMAGE --env "$DEPLOY_INSTANCE" --body "$IMAGE_INPUT"
           gh variable list --env "$DEPLOY_INSTANCE"
 
   # The configmap signals the latest fully deployed version.
