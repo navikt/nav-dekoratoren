@@ -11,13 +11,13 @@
 	"dependencies": {
 		"@navikt/ds-css": "catalog:",
 		"@navikt/ds-react": "catalog:",
-		"@navikt/nav-dekoratoren-moduler": "4.6.0",
-		"next": "16.4.5",
+		"@navikt/nav-dekoratoren-moduler": "4.6.1",
+		"next": "16.4.6",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
-		"@types/react": "19.3.0",
+		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"eslint": "catalog:",
 		"eslint-config-next": "16.4.5"
