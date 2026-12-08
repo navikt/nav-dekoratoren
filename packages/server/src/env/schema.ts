@@ -50,7 +50,7 @@ export const client_env = {
 	PUZZEL_CUSTOMER_ID: process.env.PUZZEL_CUSTOMER_ID,
 	VERSION_ID: process.env.VERSION_ID,
 	XP_BASE_URL: process.env.XP_BASE_URL,
-	UMAMI_WEBSITE_ID: process.env.UMAMI_WEBSITE_ID,
-	UMAMI_PROXY_HOST: process.env.UMAMI_PROXY_HOST,
-	UMAMI_SCRIPT_URL: process.env.UMAMI_SCRIPT_URL,
+	INNBLIKK_WEBSITE_ID: process.env.INNBLIKK_WEBSITE_ID,
+	INNBLIKK_PROXY_HOST: process.env.INNBLIKK_PROXY_HOST,
+	INNBLIKK_SCRIPT_URL: process.env.INNBLIKK_SCRIPT_URL,
 } satisfies Record<keyof Environment, unknown>;

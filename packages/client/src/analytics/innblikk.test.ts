@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { logUmamiEvent } from './umami';
+import { logInnblikkEvent } from './innblikk';
 
-describe('logUmamiEvent', () => {
+describe('logInnblikkEvent', () => {
 	beforeEach(() => {
 		window.__DECORATOR_DATA__ = {
 			params: {
@@ -21,7 +21,7 @@ describe('logUmamiEvent', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('adds moduler metadata to the Umami payload', async () => {
+	it('adds moduler metadata to the Innblikk payload', async () => {
 		const track = vi.fn((createEvent) =>
 			createEvent({
 				referrer: 'https://www.nav.no/referrer?fnr=12345678910',
@@ -29,7 +29,7 @@ describe('logUmamiEvent', () => {
 		);
 		vi.stubGlobal('umami', { track });
 
-		const event = await logUmamiEvent('besøk', { målgruppe: 'privatperson' }, 'nav-dekoratoren', {
+		const event = await logInnblikkEvent('besøk', { målgruppe: 'privatperson' }, 'nav-dekoratoren', {
 			decoratorModulerVersion: '4.1.1',
 			decoratorModulerEntryPoint: 'ssr',
 		});
@@ -48,7 +48,7 @@ describe('logUmamiEvent', () => {
 	});
 
 	it.each(['typed', 'custom', 'legacy'] as const)(
-		'adds analytics entry point %s to the Umami payload',
+		'adds analytics entry point %s to the Innblikk payload',
 		async (analyticsEntryPoint) => {
 			const track = vi.fn((createEvent) =>
 				createEvent({
@@ -57,7 +57,7 @@ describe('logUmamiEvent', () => {
 			);
 			vi.stubGlobal('umami', { track });
 
-			const event = await logUmamiEvent('test-event', { kategori: 'test' }, 'test-app', {
+			const event = await logInnblikkEvent('test-event', { kategori: 'test' }, 'test-app', {
 				decoratorModulerAnalyticsEntryPoint: analyticsEntryPoint,
 			});
 
@@ -83,7 +83,7 @@ describe('logUmamiEvent', () => {
 		);
 		vi.stubGlobal('umami', { track });
 
-		const event = await logUmamiEvent('test-event');
+		const event = await logInnblikkEvent('test-event');
 
 		expect(event).toMatchObject({
 			data: {

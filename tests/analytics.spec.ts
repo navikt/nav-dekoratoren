@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { testWithUmamiMock } from './fixtures';
+import { testWithInnblikkMock } from './fixtures';
 
 const setBreadcrumbs = (
 	page: Page,
@@ -18,10 +18,10 @@ const setBreadcrumbs = (
 		});
 	}, breadcrumbs);
 
-const clickBreadcrumbAndGetUmamiEvent = async (page: Page) => {
+const clickBreadcrumbAndGetInnblikkEvent = async (page: Page) => {
 	// Start polling for the Breadcrumbs event before clicking
 	const eventHandle = page.waitForFunction(() => {
-		const events: any[] = (window as any).__umami_captured__ ?? [];
+		const events: any[] = (window as any).__innblikk_captured__ ?? [];
 		return events.find((e: any) => e?.data?.komponent === 'Breadcrumbs');
 	});
 
@@ -31,7 +31,7 @@ const clickBreadcrumbAndGetUmamiEvent = async (page: Page) => {
 	return handle.jsonValue();
 };
 
-testWithUmamiMock('Breadcrumbs without analyticsTitle should send [redacted] as lenketekst', async ({ page }) => {
+testWithInnblikkMock('Breadcrumbs without analyticsTitle should send [redacted] as lenketekst', async ({ page }) => {
 	await setBreadcrumbs(page, [
 		{
 			title: 'Ola Nordmann',
@@ -47,13 +47,13 @@ testWithUmamiMock('Breadcrumbs without analyticsTitle should send [redacted] as 
 
 	await page.getByTestId('consent-banner-all').click();
 
-	const event = await clickBreadcrumbAndGetUmamiEvent(page);
+	const event = await clickBreadcrumbAndGetInnblikkEvent(page);
 
 	expect(event.data.lenketekst).toBe('[redacted]');
 	expect(event.data.lenketekst).not.toContain('Ola Nordmann');
 });
 
-testWithUmamiMock('Breadcrumbs with analyticsTitle should use analyticsTitle as lenketekst', async ({ page }) => {
+testWithInnblikkMock('Breadcrumbs with analyticsTitle should use analyticsTitle as lenketekst', async ({ page }) => {
 	await setBreadcrumbs(page, [
 		{
 			title: 'Ola Nordmann',
@@ -70,7 +70,7 @@ testWithUmamiMock('Breadcrumbs with analyticsTitle should use analyticsTitle as 
 
 	await page.getByTestId('consent-banner-all').click();
 
-	const event = await clickBreadcrumbAndGetUmamiEvent(page);
+	const event = await clickBreadcrumbAndGetInnblikkEvent(page);
 
 	expect(event.data.lenketekst).toBe('Min analytics title');
 	expect(event.data.lenketekst).not.toContain('Ola Nordmann');

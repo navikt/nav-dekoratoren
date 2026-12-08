@@ -40,11 +40,11 @@ env:
     value: "nav"
   - name: PUZZEL_CUSTOMER_ID
     value: "41155"
-  - name: UMAMI_WEBSITE_ID
+  - name: INNBLIKK_WEBSITE_ID
     value: 35abb2b7-3f97-42ce-931b-cf547d40d967
-  - name: UMAMI_PROXY_HOST
+  - name: INNBLIKK_PROXY_HOST
     value: https://reops-event-proxy.nav.no
-  - name: UMAMI_SCRIPT_URL
+  - name: INNBLIKK_SCRIPT_URL
     value: https://cdn.nav.no/team-researchops/sporing/sporing.js
 ttlInternal: 168h
 resources:

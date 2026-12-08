@@ -62,7 +62,7 @@ export class WebStorageController {
 		const analytics = consent === 'CONSENT_ALL_WEB_STORAGE';
 		const surveys = consent === 'CONSENT_ALL_WEB_STORAGE';
 
-		// We need to track the anonymous user across calendar months in Umami.
+		// We need to track the anonymous user across calendar months in Innblikk.
 		// To achieve this, generate a uuid to be used in umami.identify on each start.
 		// null if no consent.
 		const analyticsId = analytics ? crypto.randomUUID() : null;

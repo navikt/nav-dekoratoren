@@ -1,11 +1,11 @@
 import { Page, test as base } from '@playwright/test';
 
-export const setupUmamiMock = async (page: Page) => {
+export const setupInnblikkMock = async (page: Page) => {
 	await page.addInitScript(() => {
 		const captured: any[] = [];
-		(window as any).__umami_captured__ = captured;
+		(window as any).__innblikk_captured__ = captured;
 
-		// Prevent the real Umami script from overwriting the mock
+		// Prevent the real Innblikk script from overwriting the mock
 		Object.defineProperty(window, 'umami', {
 			get: () => ({
 				track: (fn: (props: any) => any) => {
@@ -81,38 +81,38 @@ export const test = (name: string, fn: (args: { page: Page }) => Promise<void>) 
 	].forEach(({ test, name: fixtureName }) => test(`${fixtureName}: ${name}`, fn));
 };
 
-const ssrWithUmamiMock = base.extend({
+const ssrWithInnblikkMock = base.extend({
 	page: async ({ page }, use) => {
-		await setupUmamiMock(page);
+		await setupInnblikkMock(page);
 		await page.goto('http://localhost:8089');
 		await page.evaluate(decoratorReady);
 		await use(page);
 	},
 });
 
-const csrWithUmamiMock = base.extend({
+const csrWithInnblikkMock = base.extend({
 	page: async ({ page }, use) => {
-		await setupUmamiMock(page);
+		await setupInnblikkMock(page);
 		await page.goto('http://localhost:8080/csr.html');
 		await page.evaluate(decoratorReady);
 		await use(page);
 	},
 });
 
-const nextPagesRouterWithUmamiMock = base.extend({
+const nextPagesRouterWithInnblikkMock = base.extend({
 	page: async ({ page }, use) => {
-		await setupUmamiMock(page);
+		await setupInnblikkMock(page);
 		await page.goto('http://localhost:3000');
 		await page.evaluate(decoratorReady);
 		await use(page);
 	},
 });
 
-export const testWithUmamiMock = (name: string, fn: (args: { page: Page }) => Promise<void>) => {
+export const testWithInnblikkMock = (name: string, fn: (args: { page: Page }) => Promise<void>) => {
 	[
-		{ test: csrWithUmamiMock, name: 'csr' },
-		{ test: ssrWithUmamiMock, name: 'ssr' },
-		{ test: nextPagesRouterWithUmamiMock, name: 'next pages router' },
+		{ test: csrWithInnblikkMock, name: 'csr' },
+		{ test: ssrWithInnblikkMock, name: 'ssr' },
+		{ test: nextPagesRouterWithInnblikkMock, name: 'next pages router' },
 	].forEach(({ test, name: fixtureName }) => test(`${fixtureName}: ${name}`, fn));
 };
 
