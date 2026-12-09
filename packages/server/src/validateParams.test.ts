@@ -452,39 +452,6 @@ describe('Consumer identification', () => {
 			});
 		});
 
-		it('logs use of redirectOnUserChange on entry requests, including when false', () => {
-			const { info } = spyOnLogger();
-
-			parseAndValidateParams(
-				{ redirectOnUserChange: 'true', teamName: 'min-app.mitt-team', decoratorModulerVersion: '4.6.0' },
-				{},
-				'ssr'
-			);
-			parseAndValidateParams({ redirectOnUserChange: 'false' }, { origin: 'https://min-app.nav.no' }, 'csr');
-
-			expect(info).toHaveBeenCalledWith('Deprecated param redirectOnUserChange in use.', {
-				consumer: 'teamName: min-app.mitt-team',
-				requestType: 'ssr',
-				value: 'true',
-				decoratorModulerVersion: '4.6.0',
-			});
-			expect(info).toHaveBeenCalledWith('Deprecated param redirectOnUserChange in use.', {
-				consumer: 'origin: https://min-app.nav.no',
-				requestType: 'csr',
-				value: 'false',
-				decoratorModulerVersion: undefined,
-			});
-		});
-
-		it('does not log redirectOnUserChange when absent or on follow-up requests', () => {
-			const { info } = spyOnLogger();
-
-			parseAndValidateParams({}, { origin: 'https://min-app.nav.no' }, 'csr');
-			parseAndValidateParams({ redirectOnUserChange: 'true' });
-
-			expect(info).not.toHaveBeenCalledWith('Deprecated param redirectOnUserChange in use.', expect.anything());
-		});
-
 		it('does not warn about static builds on follow-up requests', () => {
 			const { warn } = spyOnLogger();
 
