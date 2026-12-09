@@ -52,7 +52,7 @@ describe('Auth helpers', () => {
 		});
 
 		it('fetches auth data and dispatches an authupdated event', async () => {
-			const authResponse = { auth: { authenticated: true, userId: '1' } };
+			const authResponse = { auth: { authenticated: true, name: 'Ola Nordmann' } };
 			http.get(apiPath('/auth'), { json: authResponse });
 			const listener = vi.fn();
 			window.addEventListener('authupdated', listener);
@@ -84,7 +84,7 @@ describe('Auth helpers', () => {
 		});
 
 		it('shares one request between overlapping calls', async () => {
-			const authResponse = { auth: { authenticated: true, userId: '1' } };
+			const authResponse = { auth: { authenticated: true, name: 'Ola Nordmann' } };
 			http.get(apiPath('/auth'), { json: authResponse });
 			const listener = vi.fn();
 			window.addEventListener('authupdated', listener);

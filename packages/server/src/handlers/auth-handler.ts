@@ -1,4 +1,4 @@
-import { Auth, AuthDataResponse, AuthLoggedIn } from 'decorator-shared/auth';
+import { AuthDataResponse, AuthLoggedIn } from 'decorator-shared/auth';
 import { type Params } from 'decorator-shared/params';
 import { LeaveIcon } from 'decorator-icons';
 import { corgi } from '@itsy/corgi/chonk';
@@ -12,7 +12,9 @@ import { ArbeidsgiverUserMenuDropdown } from '../views/header/arbeidsgiver-user-
 import { UserMenuDropdown } from '../views/header/user-menu-dropdown';
 import { SimpleUserMenu } from '../views/simple-user-menu';
 
-const AUTH_API_URL = `${env.DEKORATOREN_API_URL}/auth`;
+const IDENTITY_API_URL = `${env.DEKORATOREN_API_URL}/identity`;
+
+type Identity = { authenticated: false } | (AuthLoggedIn & { userKey: string });
 
 export const getLogOutUrl = (params: Params) => {
 	if (params.logoutUrl) {
@@ -49,10 +51,10 @@ const authApi = corgi.create({
 	},
 });
 
-const fetchAuth = async (cookiesHeader: string): Promise<Auth | null> => {
+const fetchIdentity = async (cookiesHeader: string): Promise<Identity | null> => {
 	try {
 		// TODO: validate response
-		return await authApi.get<Auth>(AUTH_API_URL, {
+		return await authApi.get<Identity>(IDENTITY_API_URL, {
 			headers: { Cookie: cookiesHeader },
 			signal: AbortSignal.timeout(3200),
 		});
@@ -117,10 +119,16 @@ export const authHandler = async ({
 		return { auth: { authenticated: false } };
 	}
 
-	const auth = await fetchAuth(cookie);
-	if (!auth?.authenticated) {
+	const identity = await fetchIdentity(cookie);
+	if (!identity?.authenticated) {
 		return { auth: { authenticated: false } };
 	}
+
+	const auth: AuthLoggedIn = {
+		authenticated: true,
+		name: identity.name,
+		securityLevel: identity.securityLevel,
+	};
 
 	const usermenuHtml = await buildUsermenuHtml(auth, cookie, params);
 

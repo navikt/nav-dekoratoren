@@ -116,7 +116,7 @@ export const setupMocks = () =>
 					: notificationsMock
 			);
 		}),
-		http.get(`${env.APP_URL}/api/auth`, ({ request }) => {
+		http.get(`${env.APP_URL}/api/identity`, ({ request }) => {
 			const authState = localDecoratorMockState.auth ?? getCookieValue(request, LOCAL_AUTH_COOKIE_NAME);
 			const authLevel =
 				authState === 'logged-in' ? '4' : authState === 'logged-out' ? undefined : process.env.MOCK_AUTH_LEVEL;
@@ -127,7 +127,7 @@ export const setupMocks = () =>
 							authenticated: true,
 							name: 'Ambisiøs Utsikt',
 							securityLevel: authLevel,
-							userId: '12345612345',
+							userKey: 'aB3dE6gH9jK2mN5pQ8sT1v',
 						}
 					: { authenticated: false }
 			);

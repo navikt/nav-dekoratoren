@@ -33,8 +33,9 @@ describe('getLogOutUrl', () => {
 });
 
 describe('authHandler', () => {
-	const authApiUrl = `${env.DEKORATOREN_API_URL}/auth`;
-	const loggedIn = { authenticated: true, name: 'Ola Nordmann', userId: '1', securityLevel: '4' };
+	const identityApiUrl = `${env.DEKORATOREN_API_URL}/identity`;
+	const loggedIn = { authenticated: true, name: 'Ola Nordmann', securityLevel: '4' };
+	const identity = { ...loggedIn, userKey: 'aB3dE6gH9jK2mN5pQ8sT1v' };
 	// samarbeidspartner renders a logout button, so no notifications are fetched
 	const params = parseAndValidateParams({ context: 'samarbeidspartner' });
 	const server = setupServer();
@@ -43,7 +44,7 @@ describe('authHandler', () => {
 	const answer = (...responses: Array<() => Response | Promise<Response>>) => {
 		let call = 0;
 		server.use(
-			http.get(authApiUrl, ({ request }) => {
+			http.get(identityApiUrl, ({ request }) => {
 				requests.push(request);
 				return responses[Math.min(call++, responses.length - 1)]();
 			})
@@ -59,7 +60,7 @@ describe('authHandler', () => {
 	afterAll(() => server.close());
 
 	it('asks for a new connection for every call, with the cookies', async () => {
-		answer(() => HttpResponse.json(loggedIn));
+		answer(() => HttpResponse.json(identity));
 
 		const result = await authHandler({ params, cookie: 'sso-nav.no=abc' });
 
@@ -74,7 +75,7 @@ describe('authHandler', () => {
 		vi.spyOn(logger, 'warn').mockImplementation(() => {});
 		answer(
 			() => new HttpResponse(null, { status }),
-			() => HttpResponse.json(loggedIn)
+			() => HttpResponse.json(identity)
 		);
 
 		const result = await authHandler({ params, cookie: 'sso-nav.no=abc' });
@@ -87,7 +88,7 @@ describe('authHandler', () => {
 		vi.spyOn(logger, 'warn').mockImplementation(() => {});
 		answer(
 			() => HttpResponse.error(),
-			() => HttpResponse.json(loggedIn)
+			() => HttpResponse.json(identity)
 		);
 
 		const result = await authHandler({ params, cookie: 'sso-nav.no=abc' });
@@ -102,7 +103,7 @@ describe('authHandler', () => {
 			() => new HttpResponse(null, { status: 502 }),
 			() => new HttpResponse(null, { status: 500 }),
 			() => HttpResponse.error(),
-			() => HttpResponse.json(loggedIn)
+			() => HttpResponse.json(identity)
 		);
 
 		const result = await authHandler({ params, cookie: 'sso-nav.no=abc' });
@@ -115,7 +116,7 @@ describe('authHandler', () => {
 	it('waits for an api that waits for PDL', { timeout: 10_000 }, async () => {
 		answer(async () => {
 			await delay(2100);
-			return HttpResponse.json({ ...loggedIn, name: '' });
+			return HttpResponse.json({ ...identity, name: '' });
 		});
 
 		const result = await authHandler({ params, cookie: 'sso-nav.no=abc' });
@@ -130,9 +131,9 @@ describe('authHandler', () => {
 		answer(
 			async () => {
 				await delay('infinite');
-				return HttpResponse.json(loggedIn);
+				return HttpResponse.json(identity);
 			},
-			() => HttpResponse.json(loggedIn)
+			() => HttpResponse.json(identity)
 		);
 
 		const started = Date.now();
@@ -154,7 +155,7 @@ describe('authHandler', () => {
 		const error = vi.spyOn(logger, 'error').mockImplementation(() => {});
 		answer(async () => {
 			await delay('infinite');
-			return HttpResponse.json(loggedIn);
+			return HttpResponse.json(identity);
 		});
 
 		const started = Date.now();
