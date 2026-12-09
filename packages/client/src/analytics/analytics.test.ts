@@ -1,17 +1,17 @@
 import type { Auth } from 'decorator-shared/auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { analyticsClickListener, buildLocationString, initAnalytics } from './analytics';
-import { createUmamiEvent, logUmamiEvent } from './umami';
+import { createInnblikkEvent, logInnblikkEvent } from './innblikk';
 
 vi.mock('./amplitude', () => ({
 	initMockAmplitude: vi.fn(),
 }));
 
-vi.mock('./umami', () => ({
-	createUmamiEvent: vi.fn(),
-	initUmami: vi.fn(),
-	logUmamiEvent: vi.fn(),
-	stopUmami: vi.fn(),
+vi.mock('./innblikk', () => ({
+	createInnblikkEvent: vi.fn(),
+	initInnblikk: vi.fn(),
+	logInnblikkEvent: vi.fn(),
+	stopInnblikk: vi.fn(),
 }));
 
 const auth: Auth = {
@@ -130,7 +130,7 @@ describe('analytics', () => {
 
 		vi.advanceTimersByTime(100);
 
-		expect(logUmamiEvent).toHaveBeenCalledWith(
+		expect(logInnblikkEvent).toHaveBeenCalledWith(
 			'besøk',
 			expect.objectContaining({
 				målgruppe: 'privatperson',
@@ -159,7 +159,7 @@ describe('analytics', () => {
 		initAnalytics(auth);
 		vi.advanceTimersByTime(100);
 
-		expect(logUmamiEvent).toHaveBeenCalledWith('besøk', expect.any(Object), 'nav-dekoratoren', expect.any(Object));
+		expect(logInnblikkEvent).toHaveBeenCalledWith('besøk', expect.any(Object), 'nav-dekoratoren', expect.any(Object));
 	});
 
 	it.each(['typed', 'custom', 'legacy'] as const)(
@@ -173,7 +173,7 @@ describe('analytics', () => {
 				decoratorModulerAnalyticsEntryPoint: analyticsEntryPoint,
 			});
 
-			expect(logUmamiEvent).toHaveBeenCalledWith('test-event', {}, 'test-app', {
+			expect(logInnblikkEvent).toHaveBeenCalledWith('test-event', {}, 'test-app', {
 				decoratorModulerAnalyticsEntryPoint: analyticsEntryPoint,
 			});
 		}
@@ -198,10 +198,10 @@ describe('analytics', () => {
 			decoratorModulerAnalyticsEntryPoint: 'invalid',
 		} as any);
 
-		expect(logUmamiEvent).toHaveBeenCalledWith('test-event', {}, 'test-app', undefined);
+		expect(logInnblikkEvent).toHaveBeenCalledWith('test-event', {}, 'test-app', undefined);
 	});
 
-	it('forwards eventName and extra parameters from click listeners to createUmamiEvent', () => {
+	it('forwards eventName and extra parameters from click listeners to createInnblikkEvent', () => {
 		document.body.innerHTML = '<a href="https://www.nav.no/target">Treff</a>';
 		const anchor = document.querySelector('a')!;
 		const clickListener = analyticsClickListener(() => ({
@@ -210,7 +210,7 @@ describe('analytics', () => {
 		}));
 		anchor.addEventListener('click', clickListener);
 		anchor.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-		expect(createUmamiEvent).toHaveBeenCalledWith(
+		expect(createInnblikkEvent).toHaveBeenCalledWith(
 			expect.objectContaining({
 				eventName: 'resultat-klikk',
 				treffnr: 2,

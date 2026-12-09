@@ -14,40 +14,40 @@ export const consentpingHandler: Handler = async ({ req, json }) => {
 
 	const { consentObject } = body as { consentObject: Consent };
 
-	const umamiEvent = {
+	const innblikkEvent = {
 		type: 'event',
 		payload: {
 			name: 'cookiebanner',
 			hostname: 'www.nav.no',
 			url: '/',
 			referrer: 'https://www.nav.no',
-			website: process.env.UMAMI_WEBSITE_ID,
+			website: process.env.INNBLIKK_WEBSITE_ID,
 			data: {
 				consentObject,
 			},
 		},
 	};
 
-	const umamiEndpoint = `${process.env.UMAMI_PROXY_HOST}/api/send`;
+	const innblikkEndpoint = `${process.env.INNBLIKK_PROXY_HOST}/api/send`;
 
 	try {
-		const umamiResponse = await fetch(umamiEndpoint, {
+		const innblikkResponse = await fetch(innblikkEndpoint, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 				'User-Agent':
 					'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 			},
-			body: JSON.stringify(umamiEvent),
+			body: JSON.stringify(innblikkEvent),
 		});
-		if (!umamiResponse.ok) {
+		if (!innblikkResponse.ok) {
 			logger.error('consentping: Failed to send consentping:', {
-				status: umamiResponse.status,
-				statusText: umamiResponse.statusText,
+				status: innblikkResponse.status,
+				statusText: innblikkResponse.statusText,
 			});
 		} else {
-			const umamiResponseData = await umamiResponse.text();
-			logger.info(`consentping: Successfully sent consentping to Umami: ${umamiResponseData}`);
+			const innblikkResponseData = await innblikkResponse.text();
+			logger.info(`consentping: Successfully sent consentping to Innblikk: ${innblikkResponseData}`);
 		}
 	} catch (error) {
 		logger.error('consentping: Failed to send consentping:', error);

@@ -140,9 +140,9 @@ export const clientEnvSchema = z.object({
 	MIN_SIDE_ARBEIDSGIVER_URL: z.string(),
 	MIN_SIDE_URL: z.string(),
 	PUZZEL_CUSTOMER_ID: z.string(),
-	UMAMI_WEBSITE_ID: z.string().optional(),
-	UMAMI_PROXY_HOST: z.string().optional(),
-	UMAMI_SCRIPT_URL: z.string().optional(),
+	INNBLIKK_WEBSITE_ID: z.string().optional(),
+	INNBLIKK_PROXY_HOST: z.string().optional(),
+	INNBLIKK_SCRIPT_URL: z.string().optional(),
 	VERSION_ID: z.string(),
 	XP_BASE_URL: z.string(),
 });

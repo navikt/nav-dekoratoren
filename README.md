@@ -71,7 +71,7 @@ søkefunksjonalitet osv, som forklart i denne dokumentasjonen.
   - Søk
   - Språkvelger
   - Utloggingsvarsel
-  - Analytics (Umami)
+  - Analytics (Innblikk)
   - Samtykkebanner iht. ekomloven
 
 ### 1.2 Hva er @navikt/nav-dekoratoren-moduler?
@@ -83,7 +83,7 @@ app:
 - Håndterer miljøer, service discovery og access policy
 - Gir hjelpefunksjoner for:
   - CSP-header som inkluderer Dekoratøren
-  - Analytics (Umami) via `getAnalyticsInstance`
+  - Analytics (Innblikk) via `getAnalyticsInstance`
   - Brødsmulesti (breadcrumbs)
   - Språk og språkvelger
   - Parametre som `context`, `simple`, `chatbot`, osv.
@@ -426,7 +426,7 @@ analytics-data.
 
 **analyticsRedactFilter**
 
-Når data sendes til Umami fjernes automatisk enkelte elementer i stier og i data-objektet. UUID er
+Når data sendes til Innblikk fjernes automatisk enkelte elementer i stier og i data-objektet. UUID er
 ett eksempel på data som automatisk fjernes fordi det kan knyttes til enkeltpersoner. Team som ikke
 ønsker at slik informasjon fjernes kan gjøre en såkalt "opt out".
 
@@ -817,7 +817,7 @@ Kun aktuelt dersom SSR ikke lar seg gjøre i din arkitektur.
 | `removeDecoratorUpdateListener` | server-side   | Fjerner registrert callback                                  |
 | `getDecoratorVersionId`         | server-side   | Henter nåværende versjons-ID for Dekoratøren                 |
 | `buildCspHeader`                | server-side   | Bygger CSP som inkluderer Dekoratørens direktiver            |
-| `getAnalyticsInstance`          | client/server | Logger events til Umami (forhåndsdefinerte og custom events) |
+| `getAnalyticsInstance`          | client/server | Logger events til Innblikk (forhåndsdefinerte og custom events) |
 | `isValidEventName`              | client/server | Sjekker om et event-navn finnes i analytics-taksonomien      |
 | `setBreadcrumbs`                | client-side   | Setter brødsmulesti i Dekoratøren                            |
 | `onBreadcrumbClick`             | client-side   | Håndterer klikk på breadcrumbs ved client-side routing       |
@@ -944,9 +944,9 @@ import type { NavigereEvent, SkjemaStartetEvent } from '@navikt/nav-dekoratoren-
 
 Parameteret `breadcrumbs` (brødsmulestien) kan endres / settes på klient-siden ved behov.
 
-Obs! Klikk på breadcrumbs logges til analyseverktøy (Umami). Ettersom title i noen apper
+Obs! Klikk på breadcrumbs logges til analyseverktøy (Innblikk). Ettersom title i noen apper
 kan inneholde personopplysninger, som f.eks. navn på bruker, så logges dette i utgangspunktet kun
-som `[redacted]` til Umami.
+som `[redacted]` til Innblikk.
 
 Om ønskelig kan feltet `analyticsTitle` også settes, dersom du ønsker å logge en title. Husk å
 fjerne eventuelle personopplysninger fra denne!
@@ -1233,7 +1233,7 @@ ikke.
 | Innlogging                   | client-side / server-side | Håndterer innlogging via ID-porten og viser brukerinformasjon      |
 | Utloggingsvarsel             | client-side               | Viser varsel 5 min før sesjonen utløper, lar bruker forlenge økten |
 | Token-regler                 | server-side               | Forklarer gyldighet og fornyelse av tokens (NAIS auth)             |
-| Analytics (Umami)            | client-side               | Logger brukerhendelser til Umami                                   |
+| Analytics (Innblikk)            | client-side               | Logger brukerhendelser til Innblikk                                   |
 | Skyra                        | client-side               | Laster undersøkelsesskript for godkjente brukere                   |
 | Skip-lenke til hovedinnhold  | client-side               | Forbedrer universell utforming, hopper direkte til maincontent     |
 | Samtykkebanner               | client-side               | Håndterer brukerens samtykke for cookies og analyse                |
@@ -1559,12 +1559,12 @@ utloggingsvarselet oppfører seg:
 
 #### Analytics 📊
 
-Nav bruker Umami for analyse og sporing av brukerehendelser. Foretrukket metode er å bruke
+Nav bruker [Innblikk](https://github.com/navikt/innblikk-frontend) for analyse og sporing av brukerehendelser. Foretrukket metode er å bruke
 `nav-dekoratoren-moduler`, se **getAnalyticsInstance** over.
 
 #### Analytics og samtykke 👍👎
 
-Hvis brukeren ikke har gitt samtykke til sporing og analyse, vil ikke Umami
+Hvis brukeren ikke har gitt samtykke til sporing og analyse, vil ikke Innblikk
 initialisere. I stedet vil en mock-funksjon bli returnert. Mock-funksjonen vil ta imot all
 logging og forkaste den før den sendes fra brukeren, derfor trenger ikke teamet å håndtere mangel på
 samtykke spesielt med mindre de har spesifikke behov.
@@ -1594,7 +1594,7 @@ Eksempel:
 Brukere vil bli presentert for et samtykkebanner som ber om samtykke til sporing og analyse. Dette
 påvirker alle typer lagring (cookies, localStorage, sessionStorage) på brukerens enhet. Hvis
 brukeren ikke samtykker, er kun nødvendig ("strengt nødvendig") lagring tillatt. Dette betyr at
-Umami, Skyra osv ikke vil starte.
+Innblikk, Skyra osv ikke vil starte.
 
 [`@navikt/nav-dekoratoren-moduler`](https://github.com/navikt/nav-dekoratoren-moduler) pakken tilbyr
 hjelpefunksjoner for enkel håndtering av samtykke. Den tilbyr også hjelpefunksjoner for å sette og

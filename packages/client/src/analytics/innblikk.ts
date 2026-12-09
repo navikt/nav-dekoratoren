@@ -10,7 +10,7 @@ import { DEFAULT_ORIGIN } from './constants';
  * TIL UTVIKLER: ADVARSEL OM PERSONOPPLYSNINGER
  * -------------------------------------------------------------------------------------------
  * Dersom du legger til funksjonalitet her som samler inn
- * data, må du forsikre deg om at ingen personopplysninger sendes til Umami.
+ * data, må du forsikre deg om at ingen personopplysninger sendes til Innblikk.
  * Funksjonen redactData fjerner data på klientnivå, men kun for kjente mønstre eller nøkler.
  * Hvis du legger til nye mønstre eller et nytt nøkkelnavn, må du oppdatere `URL_KEYS`-settet i `redactData.ts` for nye URL-lignende nøkler, og legge til mønstre i `knownRedactPaths.ts` for nye stier.
  * For team som sender inn tilpasset ekstra data er de selv ansvarlige for etterlevelse.
@@ -24,7 +24,7 @@ export const redactQueryString = (url: string): string => {
 	return baseUrl;
 };
 
-export const logUmamiEvent = async (
+export const logInnblikkEvent = async (
 	eventName: string,
 	eventData: EventData = {},
 	origin = DEFAULT_ORIGIN,
@@ -60,11 +60,11 @@ export const logUmamiEvent = async (
 	}
 };
 
-export const createUmamiEvent = (props: AnalyticsEventArgs) => {
+export const createInnblikkEvent = (props: AnalyticsEventArgs) => {
 	const { eventName: optionalEventName, context, pageType, pageTheme, ...rest } = props;
 
 	const eventName = optionalEventName ?? 'navigere';
-	return logUmamiEvent(eventName, {
+	return logInnblikkEvent(eventName, {
 		// context brukes i grensesnittet til dekoratøren, målgruppe er begrepet som brukes internt
 		målgruppe: context,
 		innholdstype: pageType,
@@ -74,28 +74,28 @@ export const createUmamiEvent = (props: AnalyticsEventArgs) => {
 	});
 };
 
-export const initUmami = () => {
+export const initInnblikk = () => {
 	localStorage.removeItem('sporing.disabled');
-	const scriptUrl = env('UMAMI_SCRIPT_URL') || '';
+	const scriptUrl = env('INNBLIKK_SCRIPT_URL') || '';
 	if (window.__DECORATOR_DATA__.features['dekoratoren.umami'] && scriptUrl) {
 		const redactOptOut = (window.__DECORATOR_DATA__.params.analyticsRedactFilter || []).join(',');
 
 		const script = document.createElement('script');
 		script.src = scriptUrl;
 		script.defer = true;
-		script.setAttribute('data-host-url', `${env('UMAMI_PROXY_HOST')}`);
-		script.setAttribute('data-website-id', `${env('UMAMI_WEBSITE_ID')}`);
+		script.setAttribute('data-host-url', `${env('INNBLIKK_PROXY_HOST')}`);
+		script.setAttribute('data-website-id', `${env('INNBLIKK_WEBSITE_ID')}`);
 		script.setAttribute('data-auto-track', 'false');
 		script.setAttribute('data-opt-out-filters', redactOptOut);
 		document.head.appendChild(script);
 	}
 };
 
-export const stopUmami = () => {
-	const umamiScript = document.querySelector(`script[src="${env('UMAMI_SCRIPT_URL')}"]`);
+export const stopInnblikk = () => {
+	const innblikkScript = document.querySelector(`script[src="${env('INNBLIKK_SCRIPT_URL')}"]`);
 	localStorage.setItem('sporing.disabled', '1');
 
-	if (umamiScript) {
-		umamiScript.remove();
+	if (innblikkScript) {
+		innblikkScript.remove();
 	}
 };
