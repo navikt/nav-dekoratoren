@@ -21,7 +21,6 @@ describe('updateDecoratorParams', () => {
 				feedback: false,
 				shareScreen: true,
 				logoutWarning: true,
-				redirectOnUserChange: false,
 				analyticsQueryParams: [],
 				analyticsRedactFilter: [],
 			},

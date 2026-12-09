@@ -287,7 +287,6 @@ se [Client-Side Rendering (CSR)](#7-client-side-rendering-csr)
 | shareScreen          | boolean                                                                 | true         | Aktiverer eller deaktiverer funksjonen for deling av skjerm i footer |
 | logoutUrl            | string                                                                  | undefined    | Angir URL for utlogging                                              |
 | logoutWarning        | boolean                                                                 | true         | Aktiverer eller deaktiverer advarsel for utlogging                   |
-| redirectOnUserChange | boolean                                                                 | false        | Sender brukeren til nav.no dersom en annen bruker logger inn         |
 | origin               | string                                                                  | undefined    | Stabilt appnavn som brukes til å filtrere sidevisninger i Analytics  |
 | pageType             | string                                                                  | undefined    | For logging av sidetype for sidevisning i Analytics                  |
 | analyticsQueryParams | string[]                                                                | [ ]          | Hviteliste av query-parametere som skal inkluderes i Analytics       |
@@ -415,14 +414,6 @@ utloggingsadvarsel.
 
 Kan oppdateres dynamisk client-side via
 [`setParams`](https://github.com/navikt/nav-dekoratoren-moduler#readme).
-
-**redirectOnUserChange**
-
-Hvis denne er satt til `true`, vil siden omdirigere til nav.no hvis det er en endring av gjeldende
-bruker i headeren og den autentiserte brukeren på serveren. Dette kan skje hvis brukeren har flere
-vinduer
-åpne og en ny bruker logger inn i ett av dem, og deretter navigerer til et vindu den gamle brukeren
-hadde åpent.
 
 **analyticsQueryParams**
 
@@ -1078,7 +1069,6 @@ export type DecoratorParams = Partial<{
 	shareScreen: boolean;
 	logoutUrl: string;
 	logoutWarning: boolean;
-	redirectOnUserChange: boolean;
 	origin: string;
 	pageType: string;
 	analyticsQueryParams: string[];

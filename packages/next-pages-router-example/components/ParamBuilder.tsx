@@ -83,7 +83,6 @@ type BuilderParamKey =
 	| 'chatbotVisible'
 	| 'simple'
 	| 'simpleHeader'
-	| 'redirectOnUserChange'
 	| 'pageType';
 
 type RouteTargetKey = 'frontpage' | 'arbeidsgiver' | 'person' | 'sak123' | 'sak456';
@@ -130,11 +129,6 @@ const paramConfigs: ParamConfig[] = [
 	{ key: 'chatbotVisible', label: 'Vis chatbot', defaultValue: true },
 	{ key: 'simple', label: 'Enkel dekoratør', defaultValue: false },
 	{ key: 'simpleHeader', label: 'Enkel header', defaultValue: false },
-	{
-		key: 'redirectOnUserChange',
-		label: 'Redirect ved brukerbytte',
-		defaultValue: false,
-	},
 	{ key: 'pageType', label: 'Sidetype', defaultValue: 'direkte-test' },
 ];
 
@@ -163,7 +157,6 @@ const getResetParams = (routeParams: DecoratorParams): DecoratorParams => ({
 	availableLanguages: routeParams.availableLanguages ?? [],
 	breadcrumbs: routeParams.breadcrumbs ?? [],
 	chatbotVisible: false,
-	redirectOnUserChange: false,
 	simple: routeParams.simple ?? false,
 	simpleHeader: false,
 	simpleFooter: false,

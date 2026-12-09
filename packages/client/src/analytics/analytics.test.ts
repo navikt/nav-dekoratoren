@@ -42,7 +42,6 @@ const setupDecoratorData = () => {
 			shareScreen: true,
 			logoutWarning: true,
 			feedback: false,
-			redirectOnUserChange: false,
 			origin: 'test-app',
 			analyticsQueryParams: [],
 			analyticsRedactFilter: [],

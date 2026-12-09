@@ -140,17 +140,6 @@ export const parseAndValidateParams = (
 			logger.info('Decorator consumer info.', { consumer, requestType });
 		}
 
-		// Midlertidig: kartlegger hvem som setter redirectOnUserChange før parameteret fjernes.
-		// Logges også når verdien er false, da det fortsatt er en bruk av parameteret.
-		if (query.redirectOnUserChange !== undefined) {
-			logger.info('Deprecated param redirectOnUserChange in use.', {
-				consumer: consumer ?? 'unknown',
-				requestType,
-				value: String(query.redirectOnUserChange).slice(0, 10),
-				decoratorModulerVersion: query.decoratorModulerVersion?.slice(0, 50),
-			});
-		}
-
 		if (requestType === 'ssr' && query.decoratorModulerBuildTime === 'true') {
 			logger.warn(
 				'SSR-forespørsel fra next build. Statisk genererte sider fryser Dekoratøren til neste deploy av appen og sender ikke teamName.',

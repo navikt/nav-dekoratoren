@@ -1,6 +1,6 @@
 import { type ClientParams, paramsSchema } from 'decorator-shared/params';
 import { logger } from '../helpers/logger';
-import { env, param, updateDecoratorParams } from '../params';
+import { updateDecoratorParams } from '../params';
 import { defineCustomElement } from './custom-elements';
 import { decoratorApi, decoratorParams } from '../helpers/api';
 import { refreshAuthData } from '../helpers/auth';
@@ -27,7 +27,6 @@ const paramsUpdatesToHandle: Array<keyof ClientParams> = [
 	'chatbot',
 	'chatbotVisible',
 	'context',
-	'redirectOnUserChange',
 	'pageType',
 	'pageTheme',
 	'simple',
@@ -41,8 +40,6 @@ const paramsUpdatesToHandle: Array<keyof ClientParams> = [
 ] as const;
 
 class Header extends HTMLElement {
-	private userId?: string;
-
 	private readonly handleMessage = (e: MessageEvent) => {
 		if (msgFromNks(e)) {
 			const {
@@ -134,22 +131,6 @@ class Header extends HTMLElement {
 		}
 	};
 
-	private readonly handleAuthUpdated = (e: CustomEvent<CustomEvents['authupdated']>) => {
-		const currAuthUserId = e.detail.auth.authenticated ? e.detail.auth.userId : undefined;
-		const storedUserId = this.userId;
-
-		this.userId = currAuthUserId;
-
-		if (storedUserId && storedUserId !== currAuthUserId) {
-			this.userId = currAuthUserId;
-			window.location.href = env('XP_BASE_URL');
-		}
-	};
-
-	private readonly handleFocus = async () => {
-		await refreshAuthData();
-	};
-
 	private readonly handleFocusIn = (e: FocusEvent) => {
 		const headerContent = this.querySelector(`.${cls.siteheader}`);
 		if (!headerContent?.contains(e.target as Node)) {
@@ -161,11 +142,6 @@ class Header extends HTMLElement {
 		window.addEventListener('message', this.handleMessage);
 		window.addEventListener('paramsupdated', this.handleParamsUpdated);
 		window.addEventListener('focusin', this.handleFocusIn);
-
-		if (param('redirectOnUserChange')) {
-			window.addEventListener('focus', this.handleFocus);
-			window.addEventListener('authupdated', this.handleAuthUpdated);
-		}
 
 		this.addEventListener(
 			'click',
@@ -183,8 +159,6 @@ class Header extends HTMLElement {
 	disconnectedCallback() {
 		window.removeEventListener('message', this.handleMessage);
 		window.removeEventListener('paramsupdated', this.handleParamsUpdated);
-		window.removeEventListener('authupdated', this.handleAuthUpdated);
-		window.removeEventListener('focus', this.handleFocus);
 		window.removeEventListener('focusin', this.handleFocusIn);
 	}
 }
