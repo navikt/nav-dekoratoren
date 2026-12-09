@@ -65,7 +65,7 @@ if (env.NODE_ENV === 'development' || isLocalhost()) {
 	);
 	routes.get('/api/oauth2/session', async ({ req }) => fetch(req.url));
 	routes.get('/api/oauth2/session/refresh', async ({ req }) => fetch(req.url));
-	routes.get('/api/auth', async ({ req }) => fetch(req.url));
+	routes.get('/api/identity', async ({ req }) => fetch(req.url));
 	routes.get('/api/local-decorator-state', ({ req, json, redirect }) => {
 		const auth = req.query('auth');
 		const notifications = req.query('notifications');

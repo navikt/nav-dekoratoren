@@ -17,7 +17,6 @@ vi.mock('./umami', () => ({
 const auth: Auth = {
 	authenticated: true,
 	name: 'Test Testesen',
-	userId: '123',
 	securityLevel: '4',
 };
 
