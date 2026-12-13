@@ -1,5 +1,5 @@
 import { initMockAmplitude } from './amplitude';
-import { createUmamiEvent, initUmami, logUmamiEvent, stopUmami } from './umami';
+import { createInnblikkEvent, initInnblikk, logInnblikkEvent, stopInnblikk } from './innblikk';
 import { DEFAULT_ORIGIN } from './constants';
 import { Auth } from 'decorator-shared/auth';
 import { AnalyticsEventArgs, EventData } from './types';
@@ -23,7 +23,7 @@ export const mockAnalytics = () => {
 const analyticsController = new AbortController();
 export const initAnalytics = (auth: Auth) => {
 	initMockAmplitude(); // Some teams are calling window.dekoratorenAmplitude directly
-	initUmami();
+	initInnblikk();
 
 	// This function is exposed for use from consuming applications
 	window.dekoratorenAnalytics = logAnalyticsEventFromApp;
@@ -41,7 +41,7 @@ export const initAnalytics = (auth: Auth) => {
 };
 
 export const stopAnalytics = () => {
-	stopUmami();
+	stopInnblikk();
 
 	analyticsController.abort();
 };
@@ -89,7 +89,7 @@ export const extraWindowParams = () => {
 	};
 };
 
-// Moduler-metadata logges som egne Umami-felter og skal derfor ikke dupliseres i pageview-parametre.
+// Moduler-metadata logges som egne Innblikk-felter og skal derfor ikke dupliseres i pageview-parametre.
 const excludedParametre = new Set<string>([
 	'origin',
 	'decoratorModulerVersion',
@@ -123,7 +123,7 @@ const logEvent = (eventName: string, authState: Auth) => {
 				}),
 			},
 		};
-		logUmamiEvent(eventName, eventData, params.origin ?? DEFAULT_ORIGIN, {
+		logInnblikkEvent(eventName, eventData, params.origin ?? DEFAULT_ORIGIN, {
 			decoratorModulerVersion: params.decoratorModulerVersion,
 			decoratorModulerEntryPoint: params.decoratorModulerEntryPoint,
 		});
@@ -131,7 +131,7 @@ const logEvent = (eventName: string, authState: Auth) => {
 };
 
 export const analyticsEvent = (props: AnalyticsEventArgs) => {
-	createUmamiEvent(props);
+	createInnblikkEvent(props);
 };
 
 export const logAnalyticsEvent = async (
@@ -140,7 +140,7 @@ export const logAnalyticsEvent = async (
 	origin = DEFAULT_ORIGIN,
 	decoratorModuler?: ModulerMetadata
 ) => {
-	logUmamiEvent(eventName, eventData, origin, decoratorModuler);
+	logInnblikkEvent(eventName, eventData, origin, decoratorModuler);
 };
 
 export const analyticsClickListener = (fn: (el: HTMLAnchorElement) => AnalyticsEventArgs | null) => (e: MouseEvent) => {
@@ -155,7 +155,7 @@ export const analyticsClickListener = (fn: (el: HTMLAnchorElement) => AnalyticsE
 				pageTheme: param('pageTheme'),
 				destinasjon: anchor.href,
 			};
-			createUmamiEvent(analyticsEvent);
+			createInnblikkEvent(analyticsEvent);
 		}
 	}
 };
