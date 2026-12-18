@@ -12,9 +12,7 @@ import clsx from 'clsx';
 export const ComplexFooter = ({ links, shareScreen }: { links: LinkGroup[]; shareScreen: boolean }) => html`
 	<footer class="${cls.footer}" data-theme="dark">
 		<div class="${cls.footerContent} ${utils.contentContainer}">
-			<a
-				class="${clsx(aksel['aksel-link'], aksel['aksel-body-short'], aksel['aksel-body-short--large'], cls.toTop)}"
-				href="#toppen"
+			<a class="${clsx(aksel['aksel-link'], aksel['aksel-body-short'], cls.toTop)}" href="#toppen"
 				>${ArrowUpIcon({ className: utils.icon })}${i18n('to_top')}</a
 			>
 			<ul class="${cls.footerLinks}">
