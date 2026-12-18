@@ -11,11 +11,16 @@
 	text-decoration: underline;
 	text-decoration-thickness: 0.0625em;
 	text-underline-offset: 0.15em;
-	padding: var(--ax-space-8);
-	border: 1px solid transparent;
+	padding: var(--ax-space-8) 0;
+	border: 0;
+
+	&:hover {
+		text-decoration-thickness: 0.111em;
+	}
 }
 .screenshareButton:focus-visible {
 	outline: 3px solid;
+	outline-offset: 3px;
 	border-radius: var(--ax-radius-4);
 }
 
@@ -23,8 +28,9 @@
 	font-weight: var(--ax-font-weight-bold);
 	color: var(--ax-neutral-000);
 	padding-inline: var(--ax-space-16) var(--ax-space-12);
-	background-color: #004367;
+	padding-block: var(--ax-space-12);
 	border-radius: var(--ax-radius-8);
+	border: 1px solid var(--ax-border-info);
 	align-items: center;
 	transition:
 		border-color 100ms,
@@ -33,12 +39,12 @@
 }
 
 [data-theme='dark'] .screenshareButton:hover {
-	background-color: #005b82;
-	border-color: #66a3c4;
+	background-color: var(--ax-bg-info-moderate-hoverA);
+	border-color: var(--ax-border-info-hover);
 }
 
 [data-theme='dark'] .screenshareButton:focus-visible {
-	outline-color: var(--ax-info-400);
+	outline-color: var(--ax-info-focus);
 }
 
 [data-theme='dark'] .screenshareButton:active {

@@ -20,11 +20,15 @@
 	display: flex;
 	align-items: center;
 	gap: var(--ax-space-8);
-	padding: var(--ax-space-16);
+	padding: var(--ax-space-8);
 	padding-left: 0;
 
 	/* Hindrer overstyring av tekstfarge fra andre apper der eldre versjoner av Aksel brukes */
 	color: var(--ax-text-subtle);
+
+	&:focus-visible {
+		outline-color: var(--ax-info-focus);
+	}
 }
 
 .footerLinks {
@@ -56,10 +60,14 @@
 }
 
 .footerLink {
-	padding-block: 0.625rem;
+	padding-block: var(--ax-space-8);
 
 	/* Hindrer overstyring av tekstfarge fra andre apper der eldre versjoner av Aksel brukes */
 	color: var(--ax-text-subtle);
+
+	&:focus-visible {
+		outline-color: var(--ax-info-focus);
+	}
 }
 
 .complexFooterOrg {

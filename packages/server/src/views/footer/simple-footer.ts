@@ -9,7 +9,7 @@ import { ScreenshareButton } from './screenshare-button';
 export const SimpleFooter = ({ links, shareScreen }: { links: Link[]; shareScreen: boolean }) => html`
 	<footer class="${cls.simpleFooter}">
 		<div class="${cls.simpleFooterContent} ${utilCls.contentContainer}">
-			<div class="${cls.footerLinkList}">
+			<div>
 				${links.map(
 					({ url, content, attributes }) => html`
 						<a
