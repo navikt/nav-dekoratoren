@@ -178,7 +178,7 @@ i personbruker. Bruk den konsoliderte navno-kjeden hvis et eldre app-image må d
 
 Hvis `UNLEASH_SERVER_API_URL` eller `UNLEASH_SERVER_API_TOKEN` mangler, starter appen uten
 Unleash-klienten og logger en advarsel. Da brukes standardverdiene: skjermdeling, chatbot-script
-og Umami er aktivert. Nais-manifestene krever likevel secretet
+og Innblikk er aktivert. Nais-manifestene krever likevel secretet
 `nav-dekoratoren-unleash-api-token`, som opprettes av `unleash-api-token.dev.yml` eller
 `unleash-api-token.prod.yml` i navno. Den delte Unleash-instansen heter fortsatt `personbruker`.
 
